@@ -1,50 +1,46 @@
-export const jerseyCategories = [
-  "Semua",
-  "Futsal",
-  "Sepak Bola",
-  "Tim / Turnamen",
-  "Retro / Casual",
-];
-
 export const jerseys = [
   {
-    id: "jrs-01",
-    name: "Crimson Pro Futsal Set",
-    category: "Futsal",
-    sizes: ["M", "L", "XL"],
-    stock: 12,
-    pricePerDay: 25000,
-    image: "",
-    description: "Bahan dry-fit ringan dengan sirkulasi udara bagus untuk intensitas tinggi.",
+    id: 1,
+    name: "Jersey Home Classic Purwokerto",
+    category: "Football",
+    price: 145000,
+    image:
+      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    description:
+      "Bahan dry-fit breathable dengan detail kerah klasik dan sablon presisi untuk latihan maupun casual.",
   },
   {
-    id: "jrs-02",
-    name: "Midnight Striker Kit",
-    category: "Sepak Bola",
-    sizes: ["M", "L", "XL"],
-    stock: 14,
-    pricePerDay: 25000,
-    image: "",
-    description: "Potongan nyaman untuk main lapangan besar maupun latihan rutin tim.",
-  },
-  {
-    id: "jrs-03",
-    name: "Apex Cup Team Pack",
-    category: "Tim / Turnamen",
+    id: 2,
+    name: "Jersey Away Street Edition",
+    category: "Football",
+    price: 155000,
+    image:
+      "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=900&q=80",
     sizes: ["S", "M", "L", "XL"],
-    stock: 18,
-    pricePerDay: 30000,
-    image: "",
-    description: "Cocok untuk seragam tanding antarkampus, komunitas, atau turnamen lokal.",
+    description:
+      "Potongan modern ringan yang menyerap keringat cepat dengan tampilan bersih untuk aktivitas harian.",
   },
   {
-    id: "jrs-04",
-    name: "Classic 90s Heritage Edition",
-    category: "Retro / Casual",
-    sizes: ["M", "L", "XL"],
-    stock: 8,
-    pricePerDay: 30000,
-    image: "",
-    description: "Desain klasik bergaya retro yang pas untuk fun match santai atau konten foto.",
+    id: 3,
+    name: "Jersey Training Pro Mesh",
+    category: "Training",
+    price: 125000,
+    image:
+      "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80",
+    sizes: ["M", "L", "XL", "XXL"],
+    description:
+      "Ventilasi pori mikro di bagian punggung agar tetap sejuk saat sesi latihan intensitas tinggi.",
+  },
+  {
+    id: 4,
+    name: "Jersey Retro Heritage Series",
+    category: "Retro",
+    price: 165000,
+    image:
+      "https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=900&q=80",
+    sizes: ["S", "M", "L", "XL"],
+    description:
+      "Sentuhan gaya vintage dengan kombinasi warna kontras dan kain lembut yang nyaman dipakai seharian.",
   },
 ];
