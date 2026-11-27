@@ -1,3 +1,5 @@
+export const jerseyCategories = ["All", "Football", "Training", "Retro"];
+
 export const jerseys = [
   {
     id: 1,
