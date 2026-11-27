@@ -1,0 +1,50 @@
+export const jerseyCategories = [
+  "Semua",
+  "Futsal",
+  "Sepak Bola",
+  "Tim / Turnamen",
+  "Retro / Casual",
+];
+
+export const jerseys = [
+  {
+    id: "jrs-01",
+    name: "Crimson Pro Futsal Set",
+    category: "Futsal",
+    sizes: ["M", "L", "XL"],
+    stock: 12,
+    pricePerDay: 25000,
+    image: "",
+    description: "Bahan dry-fit ringan dengan sirkulasi udara bagus untuk intensitas tinggi.",
+  },
+  {
+    id: "jrs-02",
+    name: "Midnight Striker Kit",
+    category: "Sepak Bola",
+    sizes: ["M", "L", "XL"],
+    stock: 14,
+    pricePerDay: 25000,
+    image: "",
+    description: "Potongan nyaman untuk main lapangan besar maupun latihan rutin tim.",
+  },
+  {
+    id: "jrs-03",
+    name: "Apex Cup Team Pack",
+    category: "Tim / Turnamen",
+    sizes: ["S", "M", "L", "XL"],
+    stock: 18,
+    pricePerDay: 30000,
+    image: "",
+    description: "Cocok untuk seragam tanding antarkampus, komunitas, atau turnamen lokal.",
+  },
+  {
+    id: "jrs-04",
+    name: "Classic 90s Heritage Edition",
+    category: "Retro / Casual",
+    sizes: ["M", "L", "XL"],
+    stock: 8,
+    pricePerDay: 30000,
+    image: "",
+    description: "Desain klasik bergaya retro yang pas untuk fun match santai atau konten foto.",
+  },
+];
