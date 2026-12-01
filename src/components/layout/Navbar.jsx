@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Menu, MessageCircle, Moon, ShoppingBag, Sun, X } from "lucide-react";
+import { Menu, MessageCircle, Moon, Shield, ShoppingBag, Sun, X } from "lucide-react";
 import { buildWhatsAppUrl } from "../../utils/whatsapp";
 
 const NAV_ITEMS = [
@@ -21,6 +21,7 @@ export default function Navbar({
   theme = "dark",
   onToggleTheme,
   cartCount = 0,
+  onOpenAdmin,
 }) {
   const [hoveredId, setHoveredId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -195,6 +196,24 @@ export default function Navbar({
             {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </motion.button>
 
+          {/* Tombol Admin Panel */}
+          {onOpenAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              aria-label="Buka Panel Admin"
+              title="Panel Admin"
+              className={`hidden h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition sm:inline-flex ${
+                isLight
+                  ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5 text-emerald-500" />
+              <span>Admin</span>
+            </button>
+          )}
+
           {/* Booking WA */}
           <motion.a
             href={waHref}
@@ -276,6 +295,24 @@ export default function Navbar({
                 </a>
               );
             })}
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenAdmin();
+                }}
+                className={`mt-1 inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
+                  isLight
+                    ? "border-slate-200 bg-slate-100 text-slate-800 hover:bg-slate-200"
+                    : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                }`}
+              >
+                <Shield className="h-4 w-4 text-emerald-500" />
+                <span>Panel Admin</span>
+              </button>
+            )}
+
             <a
               href={waHref}
               target={whatsappNumber ? "_blank" : undefined}

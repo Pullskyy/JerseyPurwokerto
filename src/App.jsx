@@ -311,9 +311,11 @@ export default function App() {
   const interpolatedGlowB = useTransform(scrollYProgress, scrollStops, glowBColors);
 
   const filteredJerseys = useMemo(() => {
-    if (selectedCategory === "Semua") return jerseys;
+    if (selectedCategory === "All" || selectedCategory === "Semua") {
+      return jerseys;
+    }
     return jerseys.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+  }, [jerseys, selectedCategory]);
 
   const handleSelectSection = (id) => {
     setActiveSection(id);
@@ -409,6 +411,36 @@ export default function App() {
 
   const fallbackTheme = themePalette[activeSection] || themePalette.home;
 
+  if (isAdminOpen) {
+    return (
+      <MotionConfig reducedMotion="user">
+        {adminUser ? (
+          <AdminPanel
+            adminUser={adminUser}
+            business={businessInfo}
+            jerseys={jerseys}
+            categories={jerseyCategories}
+            onAddJersey={handleAddJersey}
+            onUpdateJersey={handleUpdateJersey}
+            onDeleteJersey={handleDeleteJersey}
+            onResetJerseys={handleResetJerseys}
+            onClose={handleCloseAdmin}
+            onLogout={handleAdminLogout}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        ) : (
+          <AdminLogin
+            brandName={businessInfo.brandName}
+            onLoginSuccess={handleAdminLogin}
+            onClose={handleCloseAdmin}
+            theme={theme}
+          />
+        )}
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -456,6 +488,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           cartCount={cartItems.length}
+          onOpenAdmin={handleOpenAdmin}
         />
 
         <main>
@@ -490,7 +523,11 @@ export default function App() {
           <FaqSection faqs={faqs} theme={theme} />
         </main>
 
-        <Footer business={businessInfo} theme={theme} />
+        <Footer
+          business={businessInfo}
+          theme={theme}
+          onOpenAdmin={handleOpenAdmin}
+        />
 
         <JerseyDetailModal
           jersey={selectedJersey}

@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, MessageCircle, Clock, ShieldCheck } from "lucide-react";
 import { buildWhatsAppUrl } from "../../utils/whatsapp";
 
-export default function Footer({ business, theme = "dark" }) {
+export default function Footer({ business, theme = "dark", onOpenAdmin }) {
   const prefersReduced = useReducedMotion();
   const isLight = theme === "light";
 
@@ -165,7 +165,22 @@ export default function Footer({ business, theme = "dark" }) {
             &copy; {new Date().getFullYear()}{" "}
             {business.brandName || "JerseyKu Purwokerto"}. All rights reserved.
           </p>
-          <p>Sewa Jersey Olahraga • Purwokerto</p>
+          <div className="flex items-center gap-4">
+            <span>Sewa Jersey Olahraga • Purwokerto</span>
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className={`font-semibold underline-offset-4 transition hover:underline ${
+                  isLight
+                    ? "text-emerald-700 hover:text-emerald-800"
+                    : "text-emerald-300 hover:text-emerald-200"
+                }`}
+              >
+                Admin Login
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </footer>
