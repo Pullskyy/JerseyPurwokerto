@@ -16,8 +16,10 @@ import PricingSection from "./components/section/PricingSection";
 import LocationSection from "./components/section/LocationSection";
 import FaqSection from "./components/section/FaqSection";
 import JerseyDetailModal from "./components/ui/JerseyDetailModal";
+import AdminLogin from "./components/admin/AdminLogin";
+import AdminPanel from "./components/admin/AdminPanel";
 import { businessInfo } from "./data/business";
-import { jerseyCategories, jerseys } from "./data/jerseys";
+import { jerseyCategories, jerseys as initialJerseys } from "./data/jerseys";
 import { pricingPlans } from "./data/pricing";
 import { faqs } from "./data/faq";
 
@@ -108,9 +110,33 @@ const NAV_SECTION_IDS = [
 ];
 
 export default function App() {
-  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [selectedCategory, setSelectedCategory] = useState(
+    jerseyCategories[0] || "All"
+  );
   const [selectedJersey, setSelectedJersey] = useState(null);
   const [activeSection, setActiveSection] = useState("home");
+  const [isAdminOpen, setIsAdminOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.location.hash === "#admin";
+  });
+  const [adminUser, setAdminUser] = useState(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.sessionStorage.getItem("jerseyku-admin-session");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [jerseys, setJerseys] = useState(() => {
+    if (typeof window === "undefined") return initialJerseys;
+    try {
+      const saved = window.localStorage.getItem("jerseyku-jerseys");
+      return saved ? JSON.parse(saved) : initialJerseys;
+    } catch {
+      return initialJerseys;
+    }
+  });
   const [theme, setTheme] = useState(() => {
     if (typeof window === "undefined") return "dark";
     const saved = window.localStorage.getItem("jerseyku-theme");
@@ -160,8 +186,65 @@ export default function App() {
     window.localStorage.setItem("jerseyku-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    window.localStorage.setItem("jerseyku-jerseys", JSON.stringify(jerseys));
+  }, [jerseys]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === "#admin") {
+        setIsAdminOpen(true);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
+  const handleOpenAdmin = () => {
+    setIsAdminOpen(true);
+  };
+
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (window.location.hash === "#admin") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  };
+
+  const handleAdminLogin = (user) => {
+    setAdminUser(user);
+    window.sessionStorage.setItem("jerseyku-admin-session", JSON.stringify(user));
+  };
+
+  const handleAdminLogout = () => {
+    setAdminUser(null);
+    window.sessionStorage.removeItem("jerseyku-admin-session");
+  };
+
+  const handleAddJersey = (newJersey) => {
+    setJerseys((prev) => [
+      { ...newJersey, id: Date.now() },
+      ...prev,
+    ]);
+  };
+
+  const handleUpdateJersey = (id, updates) => {
+    setJerseys((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+    );
+  };
+
+  const handleDeleteJersey = (id) => {
+    setJerseys((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleResetJerseys = () => {
+    setJerseys(initialJerseys);
+    window.localStorage.removeItem("jerseyku-jerseys");
   };
 
   const handleAddToCart = (jersey, preferredSize) => {
