@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MessageCircle, Plus, Sparkles, X } from "lucide-react";
 import { buildWhatsAppUrl } from "../../utils/whatsapp";
+import { resolveJerseyPricePerDay } from "../../data/jerseys";
 
 const formatRupiah = (amount) =>
   new Intl.NumberFormat("id-ID", {
@@ -31,6 +32,7 @@ export default function JerseyDetailModal({
 
   if (!jersey) return null;
 
+  const pricePerDay = resolveJerseyPricePerDay(jersey);
   const waText = `Halo Admin JerseyKu, saya ingin menyewa jersey *${jersey.name}* (${
     jersey.category || "Katalog"
   }) di Purwokerto.`;
@@ -106,15 +108,13 @@ export default function JerseyDetailModal({
                 {jersey.category}
               </span>
             )}
-            {typeof jersey.pricePerDay === "number" && (
-              <span
-                className={`text-base font-extrabold sm:text-lg ${
-                  isLight ? "text-emerald-700" : "text-emerald-300"
-                }`}
-              >
-                {formatRupiah(jersey.pricePerDay)}/hari
-              </span>
-            )}
+            <span
+              className={`text-base font-extrabold sm:text-lg ${
+                isLight ? "text-emerald-700" : "text-emerald-300"
+              }`}
+            >
+              {formatRupiah(pricePerDay)}/set/hari
+            </span>
           </div>
 
           <h3

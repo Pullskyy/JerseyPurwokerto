@@ -20,6 +20,10 @@ import {
   INITIAL_DEMO_ORDERS,
   ORDER_STATUS_OPTIONS,
 } from "../../data/adminDemo";
+import {
+  STANDARD_JERSEY_PRICE_PER_DAY,
+  resolveJerseyPricePerDay,
+} from "../../data/jerseys";
 
 const ALL_SIZES = ["S", "M", "L", "XL", "XXL"];
 
@@ -44,7 +48,7 @@ const STATUS_BADGE_MAP = {
 const EMPTY_FORM = {
   name: "",
   category: "Football",
-  pricePerDay: 25000,
+  pricePerDay: STANDARD_JERSEY_PRICE_PER_DAY,
   sizes: ["M", "L", "XL"],
   image: "",
   description: "",
@@ -100,11 +104,11 @@ export default function AdminPanel({
       totalJerseys > 0
         ? Math.round(
             jerseys.reduce(
-              (sum, j) => sum + (Number(j.pricePerDay ?? j.price) || 0),
+              (sum, j) => sum + resolveJerseyPricePerDay(j),
               0
             ) / totalJerseys
           )
-        : 0;
+        : STANDARD_JERSEY_PRICE_PER_DAY;
     const activeOrders = orders.filter(
       (o) =>
         o.status === "Menunggu Konfirmasi" || o.status === "Sedang Disewa"
@@ -130,7 +134,7 @@ export default function AdminPanel({
     setFormData({
       name: jersey.name || "",
       category: jersey.category || availableCategories[0] || "Football",
-      pricePerDay: Number(jersey.pricePerDay ?? jersey.price) || 25000,
+      pricePerDay: resolveJerseyPricePerDay(jersey),
       sizes: Array.isArray(jersey.sizes) ? jersey.sizes : ["M", "L", "XL"],
       image: jersey.image || "",
       description: jersey.description || "",
@@ -155,8 +159,7 @@ export default function AdminPanel({
     const payload = {
       name: formData.name.trim(),
       category: formData.category,
-      pricePerDay: Number(formData.pricePerDay) || 25000,
-      price: Number(formData.pricePerDay) || 25000,
+      pricePerDay: STANDARD_JERSEY_PRICE_PER_DAY,
       sizes: formData.sizes.length > 0 ? formData.sizes : ["L"],
       image:
         formData.image.trim() ||
@@ -301,9 +304,9 @@ export default function AdminPanel({
               sub: "Tampil di katalog utama",
             },
             {
-              label: "Rata-rata Sewa / Hari",
+              label: "Tarif Sewa / Set / Hari",
               value: formatRupiah(stats.avgPrice),
-              sub: "Harga katalog aktif",
+              sub: "Berlaku sama semua varian",
             },
             {
               label: "Pesanan Aktif (Demo)",
@@ -446,7 +449,7 @@ export default function AdminPanel({
                     <tr>
                       <th className="px-4 py-3.5">Jersey</th>
                       <th className="px-4 py-3.5">Kategori</th>
-                      <th className="px-4 py-3.5">Harga / Hari</th>
+                      <th className="px-4 py-3.5">Harga / Set / Hari</th>
                       <th className="px-4 py-3.5">Ukuran</th>
                       <th className="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -506,7 +509,7 @@ export default function AdminPanel({
                             </span>
                           </td>
                           <td className="px-4 py-3.5 font-bold">
-                            {formatRupiah(item.pricePerDay ?? item.price)}
+                            {formatRupiah(resolveJerseyPricePerDay(item))}
                           </td>
                           <td className="px-4 py-3.5">
                             <div className="flex flex-wrap gap-1">
@@ -793,26 +796,26 @@ export default function AdminPanel({
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold">
-                    Harga Sewa / Hari (Rp)
+                    Harga Sewa / Set / Hari (Rp)
                   </label>
                   <input
                     type="number"
-                    min="5000"
-                    step="1000"
-                    required
-                    value={formData.pricePerDay}
-                    onChange={(e) =>
-                      setFormData((p) => ({
-                        ...p,
-                        pricePerDay: e.target.value,
-                      }))
-                    }
-                    className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none ${
+                    readOnly
+                    value={STANDARD_JERSEY_PRICE_PER_DAY}
+                    aria-readonly="true"
+                    className={`w-full cursor-not-allowed rounded-xl border px-3.5 py-2.5 text-sm font-semibold outline-none ${
                       isLight
-                        ? "border-slate-200 bg-slate-50"
-                        : "border-white/15 bg-slate-950 text-white"
+                        ? "border-slate-200 bg-slate-100 text-slate-700"
+                        : "border-white/15 bg-slate-950/70 text-slate-300"
                     }`}
                   />
+                  <p
+                    className={`mt-1 text-[11px] ${
+                      isLight ? "text-slate-500" : "text-slate-400"
+                    }`}
+                  >
+                    Tarif tetap Rp10.000/set/hari untuk semua varian jersey.
+                  </p>
                 </div>
               </div>
 

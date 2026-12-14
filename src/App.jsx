@@ -19,7 +19,13 @@ import JerseyDetailModal from "./components/ui/JerseyDetailModal";
 import AdminLogin from "./components/admin/AdminLogin";
 import AdminPanel from "./components/admin/AdminPanel";
 import { businessInfo } from "./data/business";
-import { jerseyCategories, jerseys as initialJerseys } from "./data/jerseys";
+import {
+  jerseyCategories,
+  jerseys as initialJerseys,
+  normalizeJerseyItem,
+  normalizeJerseyList,
+  resolveJerseyPricePerDay,
+} from "./data/jerseys";
 import { pricingPlans } from "./data/pricing";
 import { faqs } from "./data/faq";
 
@@ -132,7 +138,9 @@ export default function App() {
     if (typeof window === "undefined") return initialJerseys;
     try {
       const saved = window.localStorage.getItem("jerseyku-jerseys");
-      return saved ? JSON.parse(saved) : initialJerseys;
+      if (!saved) return initialJerseys;
+      const parsed = JSON.parse(saved);
+      return normalizeJerseyList(parsed, initialJerseys);
     } catch {
       return initialJerseys;
     }
@@ -161,7 +169,7 @@ export default function App() {
         name: first.name,
         category: first.category,
         image: first.image,
-        pricePerDay: Number(first.pricePerDay) || 15000,
+        pricePerDay: resolveJerseyPricePerDay(first),
         sizes: first.sizes || ["S", "M", "L", "XL", "XXL"],
         size: defaultSize,
         qty: 1,
@@ -227,14 +235,18 @@ export default function App() {
 
   const handleAddJersey = (newJersey) => {
     setJerseys((prev) => [
-      { ...newJersey, id: Date.now() },
+      normalizeJerseyItem({ ...newJersey, id: Date.now() }),
       ...prev,
     ]);
   };
 
   const handleUpdateJersey = (id, updates) => {
     setJerseys((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+      prev.map((item) =>
+        item.id === id
+          ? normalizeJerseyItem({ ...item, ...updates })
+          : item
+      )
     );
   };
 
@@ -273,7 +285,7 @@ export default function App() {
           name: jersey.name,
           category: jersey.category,
           image: jersey.image,
-          pricePerDay: Number(jersey.pricePerDay) || 15000,
+          pricePerDay: resolveJerseyPricePerDay(jersey),
           sizes: jersey.sizes || ["S", "M", "L", "XL", "XXL"],
           size,
           qty: 1,

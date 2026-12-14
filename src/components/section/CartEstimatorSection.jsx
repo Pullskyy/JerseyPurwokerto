@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import ScrollReveal from "../ui/ScrollReveal";
 import { buildWhatsAppUrl } from "../../utils/whatsapp";
+import { resolveJerseyPricePerDay } from "../../data/jerseys";
 
 const formatRupiah = (amount) =>
   new Intl.NumberFormat("id-ID", {
@@ -38,11 +39,15 @@ export default function CartEstimatorSection({
   const allSelected =
     cartItems.length > 0 && cartItems.every((item) => item.selected);
 
-  const totalPcs = selectedItems.reduce((sum, item) => sum + item.qty, 0);
-  const totalEstimate = selectedItems.reduce(
-    (sum, item) => sum + item.pricePerDay * item.qty * item.days,
+  const totalPcs = selectedItems.reduce(
+    (sum, item) => sum + Math.max(1, Number(item.qty) || 1),
     0
   );
+  const totalEstimate = selectedItems.reduce((sum, item) => {
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const days = Math.max(1, Number(item.days) || 1);
+    return sum + resolveJerseyPricePerDay(item) * qty * days;
+  }, 0);
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
@@ -58,18 +63,21 @@ export default function CartEstimatorSection({
     if (selectedItems.length === 0) {
       return "Halo Admin JerseyKu, saya ingin menyewa jersey olahraga di Purwokerto.";
     }
-    const lines = selectedItems.map(
-      (item, idx) =>
-        `${idx + 1}. *${item.name}* (Size ${item.size}) — ${item.qty} pcs x ${
-          item.days
-        } hari = ${formatRupiah(item.pricePerDay * item.qty * item.days)}`
-    );
+    const lines = selectedItems.map((item, idx) => {
+      const unitPrice = resolveJerseyPricePerDay(item);
+      const qty = Math.max(1, Number(item.qty) || 1);
+      const days = Math.max(1, Number(item.days) || 1);
+      const subtotal = unitPrice * qty * days;
+      return `${idx + 1}. *${item.name}* (Size ${item.size}) — ${qty} set x ${days} hari (@ ${formatRupiah(
+        unitPrice
+      )}/set/hari) = ${formatRupiah(subtotal)}`;
+    });
     return [
       "Halo Admin JerseyKu, saya mau cek ketersediaan & booking sewa jersey berikut:",
       "",
       ...lines,
       "",
-      `*Perkiraan Total: ${formatRupiah(totalEstimate)}* (${totalPcs} pcs)`,
+      `*Perkiraan Total: ${formatRupiah(totalEstimate)}* (${totalPcs} set)`,
       "Mohon info ketersediaannya ya min!",
     ].join("\n");
   };
@@ -143,7 +151,7 @@ export default function CartEstimatorSection({
                   const val = String(j.id ?? j.name);
                   return (
                     <option key={val} value={val}>
-                      {j.name} ({formatRupiah(j.pricePerDay)}/hr)
+                      {j.name} ({formatRupiah(resolveJerseyPricePerDay(j))}/set/hr)
                     </option>
                   );
                 })}
@@ -251,7 +259,10 @@ export default function CartEstimatorSection({
               </div>
             ) : (
               cartItems.map((item) => {
-                const subtotal = item.pricePerDay * item.qty * item.days;
+                const unitPrice = resolveJerseyPricePerDay(item);
+                const qty = Math.max(1, Number(item.qty) || 1);
+                const days = Math.max(1, Number(item.days) || 1);
+                const subtotal = unitPrice * qty * days;
                 const sizes =
                   Array.isArray(item.sizes) && item.sizes.length > 0
                     ? item.sizes
@@ -329,7 +340,7 @@ export default function CartEstimatorSection({
                               isLight ? "text-emerald-700" : "text-emerald-300"
                             }`}
                           >
-                            {formatRupiah(item.pricePerDay)} / pcs / hari
+                            {formatRupiah(unitPrice)} / set / hari
                           </p>
 
                           {/* Pilihan Size */}
@@ -374,7 +385,7 @@ export default function CartEstimatorSection({
                                 isLight ? "text-slate-500" : "text-slate-400"
                               }`}
                             >
-                              Qty:
+                              Set:
                             </span>
                             <div
                               className={`inline-flex items-center rounded-lg border ${
@@ -483,7 +494,7 @@ export default function CartEstimatorSection({
                               isLight ? "text-slate-500" : "text-slate-400"
                             }`}
                           >
-                            Subtotal ({item.qty} pcs × {item.days} hr)
+                            Subtotal ({qty} set × {days} hr)
                           </p>
                           <p
                             className={`text-sm font-extrabold sm:text-base ${
@@ -532,7 +543,7 @@ export default function CartEstimatorSection({
                       isLight ? "text-slate-900" : "text-white"
                     }`}
                   >
-                    {selectedItems.length} model ({totalPcs} pcs)
+                    {selectedItems.length} model ({totalPcs} set)
                   </span>
                 </div>
 

@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Plus, Shirt, Sparkles } from "lucide-react";
 import ScrollReveal from "../ui/ScrollReveal";
 import { buildWhatsAppUrl } from "../../utils/whatsapp";
+import { resolveJerseyPricePerDay } from "../../data/jerseys";
 
 const formatRupiah = (amount) =>
   new Intl.NumberFormat("id-ID", {
@@ -111,6 +112,7 @@ export default function CatalogSection({
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {jerseys.map((item) => {
+              const pricePerDay = resolveJerseyPricePerDay(item);
               const waMessage = `Halo Admin JerseyKu, saya ingin menyewa jersey *${item.name}* (${item.category}) di Purwokerto.`;
               const waLink = whatsappNumber
                 ? buildWhatsAppUrl(whatsappNumber, waMessage)
@@ -172,17 +174,15 @@ export default function CatalogSection({
                         >
                           {item.name}
                         </h3>
-                        {typeof item.pricePerDay === "number" && (
-                          <span
-                            className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
-                              isLight
-                                ? "bg-emerald-500/15 text-emerald-800"
-                                : "bg-emerald-400/15 text-emerald-300"
-                            }`}
-                          >
-                            {formatRupiah(item.pricePerDay)}/hari
-                          </span>
-                        )}
+                        <span
+                          className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                            isLight
+                              ? "bg-emerald-500/15 text-emerald-800"
+                              : "bg-emerald-400/15 text-emerald-300"
+                          }`}
+                        >
+                          {formatRupiah(pricePerDay)}/set/hari
+                        </span>
                       </div>
 
                       {item.description && (
