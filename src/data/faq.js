@@ -19,4 +19,10 @@ export const faqs = [
     answer:
       "Admin akan menginfokan alternatif ukuran atau model lain dengan kategori serupa di katalog sebelum proses booking dikunci.",
   },
+  {
+    question:
+      "Apakah ada biaya tambahan jika jersey dikembalikan melewati batas waktu penyewaan?",
+    answer:
+      "Jika jersey dikembalikan melewati batas waktu yang telah disepakati, pelanggan dapat dikenakan biaya keterlambatan sesuai dengan ketentuan penyewaan yang berlaku. Untuk informasi lebih lanjut, silakan hubungi admin JerseyKu Purwokerto.",
+  },
 ];
