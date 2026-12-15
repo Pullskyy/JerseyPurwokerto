@@ -223,7 +223,7 @@ export default function AdminPanel({
               >
                 Login sebagai{" "}
                 <span className="font-semibold text-emerald-500">
-                  {adminUser?.email || "admin@jerseyku.id"}
+                  {adminUser?.username || "Admin"}
                 </span>
               </p>
             </div>

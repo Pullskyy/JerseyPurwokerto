@@ -1,11 +1,3 @@
-export const DEMO_ADMIN_ACCOUNT = {
-  email: "admin@jerseyku.id",
-  username: "admin",
-  password: "jerseyku123",
-  name: "Admin JerseyKu",
-  role: "Super Admin",
-};
-
 export const INITIAL_DEMO_ORDERS = [
   {
     id: "ORD-2401",

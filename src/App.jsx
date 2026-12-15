@@ -18,6 +18,8 @@ import FaqSection from "./components/section/FaqSection";
 import JerseyDetailModal from "./components/ui/JerseyDetailModal";
 import AdminLogin from "./components/admin/AdminLogin";
 import AdminPanel from "./components/admin/AdminPanel";
+import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
+import { signOutAdmin, verifyAdminSession } from "./lib/adminAuth";
 import { businessInfo } from "./data/business";
 import { jerseyCategories, jerseys as initialJerseys } from "./data/jerseys";
 import { pricingPlans } from "./data/pricing";
@@ -119,15 +121,11 @@ export default function App() {
     if (typeof window === "undefined") return false;
     return window.location.hash === "#admin";
   });
-  const [adminUser, setAdminUser] = useState(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = window.sessionStorage.getItem("jerseyku-admin-session");
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [adminUser, setAdminUser] = useState(null);
+  const [isCheckingAdminAuth, setIsCheckingAdminAuth] = useState(
+    isSupabaseConfigured
+  );
+  const [adminAuthError, setAdminAuthError] = useState("");
   const [jerseys, setJerseys] = useState(() => {
     if (typeof window === "undefined") return initialJerseys;
     try {
@@ -191,6 +189,47 @@ export default function App() {
   }, [jerseys]);
 
   useEffect(() => {
+    let isMounted = true;
+
+    const syncAdminSession = async () => {
+      if (!isSupabaseConfigured || !supabase) {
+        if (isMounted) setIsCheckingAdminAuth(false);
+        return;
+      }
+
+      const { user, error } = await verifyAdminSession();
+      if (!isMounted) return;
+
+      setAdminUser(user);
+      if (error) setAdminAuthError(error);
+      setIsCheckingAdminAuth(false);
+    };
+
+    syncAdminSession();
+
+    if (!isSupabaseConfigured || !supabase) {
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        if (isMounted) setAdminUser(null);
+      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        syncAdminSession();
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
     const onHashChange = () => {
       if (window.location.hash === "#admin") {
         setIsAdminOpen(true);
@@ -216,13 +255,14 @@ export default function App() {
   };
 
   const handleAdminLogin = (user) => {
+    setAdminAuthError("");
     setAdminUser(user);
-    window.sessionStorage.setItem("jerseyku-admin-session", JSON.stringify(user));
   };
 
-  const handleAdminLogout = () => {
+  const handleAdminLogout = async () => {
+    await signOutAdmin();
     setAdminUser(null);
-    window.sessionStorage.removeItem("jerseyku-admin-session");
+    setAdminAuthError("");
   };
 
   const handleAddJersey = (newJersey) => {
@@ -414,7 +454,20 @@ export default function App() {
   if (isAdminOpen) {
     return (
       <MotionConfig reducedMotion="user">
-        {adminUser ? (
+        {isCheckingAdminAuth ? (
+          <div
+            className={`flex min-h-screen items-center justify-center px-4 ${
+              isLight
+                ? "bg-slate-50 text-slate-900"
+                : "bg-[#08131B] text-slate-50"
+            }`}
+          >
+            <div className="flex items-center gap-3 rounded-2xl border border-emerald-400/25 bg-slate-900/70 px-5 py-3.5 text-sm font-semibold text-slate-200">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
+              <span>Memverifikasi sesi admin...</span>
+            </div>
+          </div>
+        ) : adminUser ? (
           <AdminPanel
             adminUser={adminUser}
             business={businessInfo}
@@ -434,6 +487,7 @@ export default function App() {
             brandName={businessInfo.brandName}
             onLoginSuccess={handleAdminLogin}
             onClose={handleCloseAdmin}
+            initialError={adminAuthError}
             theme={theme}
           />
         )}
